@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn your Strava year into a video</title>
+<meta name="description" content="A free guide file for Claude. It builds an animated reel from your own Strava routes, numbers and photos. No tech skills needed.">
+<meta property="og:title" content="Turn your Strava year into a video"><meta property="og:description" content="Give one free file to Claude and it builds the reel with you, step by step."><meta property="og:image" content="https://20githubviki.github.io/claude-skills/year-in-sport-reel/poster.jpg">
+<meta name="theme-color" content="#0f1a13"><link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../index.html">← All skills</a></nav>
+<main>
+<header class="hero">
+  <div>
+    <h1>Turn your Strava year into a video</h1>
+    <p>Give one free file to Claude, the AI assistant. It asks you a few simple questions and builds the reel from your own routes, numbers and photos.</p>
+    <div class="acts">
+      <button class="mobile" id="share">Send this page to my computer</button>
+      <a class="btn desk" href="year-in-sport-reel.md" download>Download the guide file</a>
+      <a class="btn ghost" href="#how">See how it works</a>
+    </div>
+    <p class="note mobile">You will need a computer to make the video.</p>
+    <p class="note desk">Free. One small text file, nothing to install.</p>
+  </div>
+  <div class="phone">
+    <video id="demo" src="demo.mp4" poster="poster.jpg" autoplay muted loop playsinline aria-label="Example reel: routes appear one after another while distance, time and elevation count up"></video>
+    <a id="igv" target="_blank" rel="noopener" aria-label="Watch this reel on Instagram" hidden></a>
+    <button id="pp">Pause</button>
+    <a id="ig" target="_blank" rel="noopener" hidden>Watch it on Instagram ↗</a>
+  </div>
+</header>
+
+<section id="how">
+  <h2>How to make yours</h2>
+  <ol class="route">
+    <li><h3>Download the guide file</h3><p>You don’t have to open it or understand it. It is written for Claude.</p>
+      <div class="say"><a class="btn" style="padding:12px 18px;font-size:16px" href="year-in-sport-reel.md" download>Download the guide file</a></div></li>
+    <li><h3>Give it to Claude</h3><p>Open <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> or the Claude app on your computer and start a new chat. Drag the file in and send this message, in any language you like:</p>
+      <div class="say"><code id="msg">Make me this video</code><button class="ghost" id="copy">Copy</button></div></li>
+    <li><h3>Add your activities and photos</h3><p>There are two ways to bring in your activities. Claude helps you with both:</p>
+      <div class="ways">
+        <div><h4>Connect Strava</h4><p>The quickest way. In Claude’s settings open <strong>Connectors</strong>, find <strong>Strava</strong>, click <strong>Connect</strong> and sign in. It uses Strava’s official MCP server, can only read your data, and needs a paid Strava subscription.</p></div>
+        <div><h4>Use your Strava data file</h4><p>Works with a free Strava account. You request the file on strava.com, it arrives by email, and you give the ZIP to Claude.</p></div>
+      </div>
+      <p>Then pick a few photos, the language and the colours.</p></li>
+    <li><h3>Save the video</h3><p>Open the finished page in Chrome, Edge or Safari and click <strong>Save video</strong>. Add music in Instagram and post it.</p></li>
+  </ol>
+</section>
+
+<section>
+  <h2>What you need</h2>
+  <div class="need">
+    <div><h3>A computer</h3><p>Mac or Windows. The video is saved from your browser.</p></div>
+    <div><h3>A Claude account</h3><p>Turn on code execution and file creation in its settings. The free plan has tighter limits, so you may need to take a break and continue later.</p></div>
+    <div><h3>Your Strava activities</h3><p>Connect Strava to Claude if you have a subscription. If not, request your data file for free. It comes by email, which can take a few hours.</p></div>
+    <div><h3>Photos, if you like</h3><p>10 to 15 is ideal. Use the originals from your phone, because they remember the date.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Good to know</h2>
+  <div class="faq">
+    <details><summary>Is the file safe to download?</summary><p>It is a plain text file. You can open it in any text editor and read all of it, including the code Claude will use. The same file is public <a href="https://github.com/20GitHubViki/claude-skills" target="_blank" rel="noopener">on GitHub</a>, so anyone can check it.</p></details>
+    <details><summary>Who sees my data?</summary><p>Your activities and photos go to Claude, in your own account. This page collects nothing. The finished video shows the shapes of your routes, but not where they are.</p></details>
+    <details><summary>What is an MCP server?</summary><p>It is a secure link between Claude and another service. You sign in on Strava’s own page, so Claude never sees your password, and you can disconnect it at any time. If Strava is missing from the list of connectors, add a custom connector with this address: <span class="url">https://mcp.strava.com/mcp</span></p></details>
+    <details><summary>Can I do it on my phone?</summary><p>Not comfortably. Send this page to yourself and open it on a computer.</p></details>
+    <details><summary>I don’t use Strava. Will it work?</summary><p>Claude can also work with activity files from other services, such as GPX. Attach them and tell Claude where they come from.</p></details>
+    <details><summary>Something went wrong. What now?</summary><p>Tell Claude in your own words what you see, or send it a screenshot. It can fix most things in the same chat.</p></details>
+  </div>
+</section>
+</main>
+<footer><p>Free to use and change under the MIT licence. Not affiliated with Strava, Anthropic or Instagram. For developers: <a href="year-in-sport-reel.zip" download>skill as a ZIP</a>.</p></footer>
+</div>
+<script>
+// Paste the address of the Instagram reel between the quotes. While it is empty, no Instagram link is shown.
+const REEL='https://www.instagram.com/reel/DhgiYlxOXa1/';
+const $=i=>document.getElementById(i),v=$('demo'),flash=(b,t)=>{const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,2200)};
+const lab=()=>$('pp').textContent=v.paused?'Play':'Pause';v.onplay=v.onpause=lab;$('pp').onclick=()=>v.paused?v.play():v.pause();
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.autoplay=false;v.pause()}lab();
+if(REEL)for(const i of ['igv','ig']){$(i).href=REEL;$(i).hidden=false}
+$('copy').onclick=async e=>{try{await navigator.clipboard.writeText($('msg').textContent);flash(e.target,'Copied')}catch{getSelection().selectAllChildren($('msg'));flash(e.target,'Selected')}};
+$('share').onclick=async e=>{const u=location.href.split('#')[0];if(navigator.share){try{await navigator.share({title:document.title,url:u})}catch{}}else{try{await navigator.clipboard.writeText(u);flash(e.target,'Link copied')}catch{prompt('Copy this link:',u)}}};
+</script>
+</body>
+</html>

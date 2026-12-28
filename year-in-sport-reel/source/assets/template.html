@@ -1,0 +1,83 @@
+<!DOCTYPE html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title></title>
+<style>html,body{margin:0;height:100%}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+canvas{height:calc(100vh - 76px);max-width:100vw;object-fit:contain;border-radius:14px}
+.c{display:flex;gap:12px;width:min(560px,92vw)}button{font:600 15px system-ui,sans-serif;border:0;border-radius:9px;padding:8px 16px;min-width:88px}input{flex:1}</style>
+<canvas id="c" width="1080" height="1920"></canvas><div class="c"><button id="b"></button><button id="v"></button><input id="r" type="range" min="0" step="0.01" aria-label="Timeline"></div>
+<script>
+const CFG=/*CFG*/{};
+const A=/*DATA*/[];
+const PH=/*PHOTOS*/[];
+const {S,theme:TH,locale:LOC}=CFG,NEON=TH.accent,TXT=TH.accent_text,INK=TH.ink,F='"Avenir Next",Outfit,Montserrat,"Segoe UI","Helvetica Neue",Arial,sans-serif';
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),OR=rgb(NEON),GR=rgb(TH.old),IK=rgb(INK);
+document.documentElement.lang=LOC;document.title=`${S.page_title} ${CFG.year}`;document.body.style.background=TH.page;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=v=>v<.5?2*v*v:1-(2-2*v)**2/2;
+const HAS=PH.length>0,INTRO=PH.findIndex(p=>p.full),HERO=INTRO<0?PH.length-1:INTRO,SW=1.2,FADE=2.4;
+// Timeline: 1.5 s per photo; activities without a photo share the rest of CFG.seconds, at most 0.3 s each.
+let T=INTRO<0?.6:3.1;const has=i=>PH.some(p=>p.i===i),plain=A.filter((a,i)=>!has(i)).length,budget=Math.max(0,CFG.seconds-1.5*PH.length);
+A.forEach((a,i)=>{const ps=PH.filter(p=>p.i===i);a.w=1;if(a.p){let l=0;for(let k=1;k<a.p.length;k++)l+=Math.hypot(a.p[k][0]-a.p[k-1][0],a.p[k][1]-a.p[k-1][1]);a.w=cl(3500/l,.35,1)}
+ a.t0=T;a.dr=ps.length?1.4:.95;
+ if(ps.length){if(ps[0].label)T+=.3;ps.forEach(p=>{p.t=T;T+=1.5})}
+ else{let b=i,e=i;while(b>0&&!has(b-1))b--;while(e<A.length-1&&!has(e+1))e++;const n=e-b+1;T+=Math.min(.3,Math.max(1.4/n,budget/plain))}});
+const END=T+.6,DUR=END+4.2;
+const FULL=new Image();if(INTRO>=0)FULL.src=PH[INTRO].full;
+for(const p of PH){p.im=new Image();p.im.src=p.src}
+const c=document.getElementById('c'),x=c.getContext('2d');
+const num=(v,d=0)=>v.toLocaleString(LOC,{minimumFractionDigits:d,maximumFractionDigits:d}),MI=CFG.units==='imperial';
+const D=(s,o)=>new Date(s+'T12:00:00').toLocaleDateString(LOC,o),day=s=>D(s,{day:'numeric',month:'short'}),PL=new Intl.PluralRules(LOC);
+const mix=k=>OR.map((o,i)=>Math.round(o+(GR[i]-o)*k)).join();
+const font=(w,z,ls=0)=>{x.font=`${w} ${z}px ${F}`;x.letterSpacing=ls+'px'};
+// max = widest allowed; longer translations shrink instead of overlapping
+function text(s,X,Y,z,w,col,{al='left',ls=0,max=1e4}={}){font(w,z,ls);const m=x.measureText(s).width;if(m>max)font(w,z*max/m,ls);x.fillStyle=col;x.textAlign=al;x.fillText(s,X,Y)}
+function rule(a,b,d,e){x.strokeStyle=`rgba(${IK},.26)`;x.lineWidth=2;x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke()}
+function path(p,f){const n=(p.length-1)*f,k=Math.floor(n);x.beginPath();x.moveTo(...p[0]);for(let i=1;i<=k;i++)x.lineTo(...p[i]);
+ let e=p[k];if(k<p.length-1){const q=p[k+1],u=n-k;e=[e[0]+(q[0]-e[0])*u,e[1]+(q[1]-e[1])*u];x.lineTo(...e)}return e}
+function photos(t){
+ let pos=INTRO<0?0:HERO*(1-ease(cl((t-2.45)/.65)));for(let i=1;i<PH.length;i++)pos+=ease(cl((t-PH[i].t+.12)/.5));
+ pos+=(HERO-pos)*ease(cl((t-END)/.9));
+ const o=PH.map((p,i)=>[p,i-pos]).filter(q=>Math.abs(q[1])<2.2).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+ for(const [p,k] of o){const q=Math.min(1,Math.abs(k)),sc=1-.2*q,w=432*sc,h=540*sc,X=540+k*412,Y=304;
+  x.save();x.globalAlpha=1-.5*q;x.shadowColor=`rgba(${OR},.28)`;x.shadowBlur=30*(1-q);x.shadowOffsetY=10*(1-q);x.fillStyle=TH.card;x.beginPath();x.roundRect(X-w/2,Y-h/2,w,h,30*sc);x.fill();
+  x.shadowColor='transparent';x.clip();const z=1+.05*cl((t-p.t)/2.5)*(1-cl((t-END)/.9));x.drawImage(p.im,X-w*z/2,Y-h*z/2,w*z,h*z);x.restore()}
+}
+// Intro: finished poster -> hero photo fills the screen -> back into the carousel with counters at zero.
+// Frame 0 equals the last frame, so the reel loops without a jump.
+function render(t){if(INTRO<0)return frame(t);frame(t<SW?DUR:t);const k=ease(cl((t-.3)/.7))*(1-ease(cl((t-1.85)/.6)));if(k<=0)return;
+ const h=PH[INTRO],m=(a,b)=>a+(b-a)*k,push=1+.05*cl((t-.9)/1.2)*k,u=432/h.cw,v=Math.max(1080/h.W,1920/h.H);
+ x.save();x.shadowColor=`rgba(${OR},.28)`;x.shadowBlur=30;x.fillStyle=TH.card;x.beginPath();x.roundRect(m(324,0),m(34,0),m(432,1080),m(540,1920),m(30,0));x.fill();x.shadowColor='transparent';x.clip();
+ x.translate(540,m(304,960));x.scale(push,push);x.translate(-540,-m(304,960));
+ x.drawImage(FULL,m(324-h.cx*u,cl(540-h.fx*h.W*v,1080-h.W*v,0)),m(34-h.cy*u,cl(960-h.fy*h.H*v,1920-h.H*v,0)),m(h.W*u,h.W*v),m(h.H*u,h.H*v));x.restore()}
+function frame(t){
+ const g=x.createLinearGradient(0,0,0,1920);TH.bg.forEach((b,i)=>g.addColorStop([0,.6,1][i],b));x.fillStyle=g;x.fillRect(0,0,1080,1920);
+ let n=0,km=0,s=0,e=0,cur=-1;
+ A.forEach((a,i)=>{const f=ease(cl((t-a.t0)/(a.p?a.dr:.3)));if(t>=a.t0){n++;cur=i}km+=a.km*f;s+=a.s*f;e+=a.e*f});
+ x.save();if(HAS){x.translate(540,925);x.scale(.82,.82)}else x.translate(540,745);x.lineJoin=x.lineCap='round';const fin=ease(cl((t-END)/1.2)),heads=[];
+ for(const a of A){if(!a.p||t<a.t0)continue;const f=ease(cl((t-a.t0)/a.dr)),k=cl((t-a.t0-a.dr)/FADE),hot=1-k,kk=k*(1-fin*.9),h=path(a.p,f);
+  if(hot>0){x.save();x.shadowColor=`rgba(${OR},${.75*hot})`;x.shadowBlur=26*a.w;x.strokeStyle=`rgba(${OR},${.45*hot})`;x.lineWidth=6*a.w;x.stroke();x.restore()}
+  x.strokeStyle=`rgba(${mix(kk)},${Math.min(1,.42+.58*hot+fin*cl(12/A.length,0,.5))})`;x.lineWidth=(2+3.5*hot)*Math.max(a.w,.5);x.stroke();if(f<1)heads.push(h)}
+ for(const h of heads){x.beginPath();x.arc(...h,10,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=5;x.strokeStyle=NEON;x.stroke()}
+ x.restore();
+ const L=96,RR=900;if(HAS)photos(t);
+ if(cur>=0){const a=A[cur],pl=PH.filter(p=>t>=p.t-.12).at(-1),mo={month:'long'},m0=D(A[0].d,mo),m1=D(A.at(-1).d,mo);
+  const l=t>END?(m0===m1?m0:`${m0} – ${m1}`):pl?.label&&pl.i===cur?day(pl.label):`${day(a.d)} · ${a.t}`,Y=HAS?600:300;
+  font(600,30);const w=x.measureText(l).width+48;x.fillStyle=`rgba(${OR},.15)`;x.beginPath();x.roundRect(540-w/2,Y,w,56,28);x.fill();text(l,540,Y+39,30,600,TXT,{al:'center'})}
+ text(S.title,L,1250,38,700,TXT,{ls:1,max:585});
+ x.save();font(900,186,-4);const yw=x.measureText(CFG.year).width;x.translate(L-6,1407);x.scale(588/yw,1);text(CFG.year,0,0,186,900,INK,{ls:-4});x.restore();
+ rule(714,1260,714,1407);text(num(n),740,1337,92,700,NEON,{max:165});text(S.activities[PL.select(n)]??S.activities.other,742,1391,30,600,INK,{max:165});
+ rule(L,1447,RR,1447);rule(362,1471,362,1561);rule(652,1471,652,1561);const sp=/^en/.test(LOC)?'':' ';
+ [[S.distance,MI?num(km*.621371,1)+' mi':num(km,1)+' km',NEON,L,250],[S.moving_time,`${num(Math.floor(s/3600))}${sp}${S.hour} ${Math.floor(s%3600/60)}${sp}${S.minute}`,INK,388,248],[S.elevation,MI?num(e*3.28084)+' ft':num(e)+' m',INK,678,232]]
+  .forEach(([a,b,col,X,max])=>{text(a,X,1495,25,600,INK,{max});text(b,X,1552,48,700,col,{max})});
+ rule(L,1585,RR,1585);
+ let z=46;font(700,z);const tw=S.tagline.map(s=>x.measureText(s).width),all=tw[0]+tw[1],q=Math.min(1,(RR-L)/all),X0=(L+RR-all*q)/2;
+ text(S.tagline[0],X0,1651,z*q,700,INK);text(S.tagline[1],X0+tw[0]*q,1651,z*q,700,TXT);
+}
+window.ready=Promise.all([...(INTRO<0?[]:[FULL]),...PH.map(p=>p.im)].map(i=>i.decode()));
+if(!location.hash.includes('render'))ready.then(()=>{const b=document.getElementById('b'),r=document.getElementById('r');v=document.getElementById('v');b.style.background=v.style.background=r.style.accentColor=NEON;b.style.color=v.style.color='#0a0a0a';r.max=DUR;let t=0,on=true,last=performance.now();
+ const lab=()=>b.textContent=on?S.pause:t>=DUR?S.replay:S.play;lab();let rec=null;
+ // Save video: plays once from the start and records the canvas. MP4 where the browser supports it (current Chrome, Edge, Safari).
+ v.textContent=S.save;v.onclick=()=>{if(rec)return;const ty=['video/mp4;codecs=avc1.640028','video/mp4','video/webm'].find(q=>window.MediaRecorder&&MediaRecorder.isTypeSupported(q));if(!ty)return alert('Please open this file in Chrome, Edge or Safari.');
+  const ch=[];render(0);rec=new MediaRecorder(c.captureStream(30),{mimeType:ty,videoBitsPerSecond:16e6});rec.ondataavailable=e=>ch.push(e.data);
+  rec.onstop=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(ch,{type:ty}));l.download=`year-in-sport-${CFG.year}.${ty.includes('mp4')?'mp4':'webm'}`;l.click();rec=null;b.disabled=r.disabled=v.disabled=false;v.textContent=S.save};
+  b.disabled=r.disabled=v.disabled=true;v.textContent=S.saving;rec.start();t=0;on=true;last=performance.now()};
+ b.onclick=()=>{if(!on&&t>=DUR)t=0;on=!on;lab()};r.oninput=()=>{t=+r.value;on=false;lab()};
+ (function f(now){if(on)t+=Math.max(0,now-last)/1000;last=now;if(t>=DUR&&on){t=DUR;on=false;lab();if(rec)setTimeout(()=>rec.stop(),150)}render(t);r.value=t;requestAnimationFrame(f)})(last)});
+</script></html>

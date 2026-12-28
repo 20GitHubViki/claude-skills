@@ -1,0 +1,28 @@
+{
+  "activities": "activities.json",
+  "output": "year-in-sport.html",
+  "year": 2026,
+  "locale": "en-GB",
+  "units": "metric",
+  "seconds": 30,
+  "theme": "neon",
+  "sports": {"Run": "Run", "TrailRun": "Trail run", "Ride": "Ride", "MountainBikeRide": "Mountain bike", "Swim": "Swim", "Hike": "Hike", "Walk": "Walk", "Workout": "Workout", "NordicSki": "Nordic ski", "InlineSkate": "Inline skate"},
+  "strings": {
+    "page_title": "My year in sport",
+    "title": "MY YEAR IN SPORT",
+    "tagline": ["Swim, ride, run and ", "enjoy it"],
+    "distance": "DISTANCE",
+    "moving_time": "MOVING TIME",
+    "elevation": "ELEVATION",
+    "activities": {"one": "ACTIVITY", "other": "ACTIVITIES"},
+    "hour": "h", "minute": "m",
+    "play": "Play", "pause": "Pause", "replay": "Replay",
+    "save": "Save video", "saving": "Recording, keep this tab open"
+  },
+  "photos": [
+    {"file": "photos/spring-run.jpg", "focus": [0.5, 0.4]},
+    {"file": "photos/big-ride.heic", "focus": [0.6, 0.45], "zoom": 1.4},
+    {"file": "photos/from-whatsapp.jpg", "date": "2026-08-30"},
+    {"file": "photos/finish-line.jpg", "focus": [0.55, 0.45], "hero": true}
+  ]
+}
