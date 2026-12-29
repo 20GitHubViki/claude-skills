@@ -10,6 +10,7 @@
 .mark{justify-self:center;width:min(340px,70vw);height:auto;display:block;filter:drop-shadow(0 0 34px rgba(57,255,20,.22))}
 .kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}.kinds figure{margin:0;padding:26px 20px 22px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-align:center}
 .kinds img{display:block;margin:0 auto 18px;height:300px;width:auto;max-width:100%;object-fit:contain}.kinds figcaption{color:var(--soft);font-size:16.5px}.kinds b{display:block;color:var(--ink);font-size:19px}
+.reel{margin-top:0}.reel span{position:relative;display:block}.reel i{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(6,11,7,.82)}.reel i::after{content:"";position:absolute;left:25px;top:19px;border-left:21px solid var(--neon);border-top:13px solid transparent;border-bottom:13px solid transparent}
 @media(max-width:820px){.kinds{grid-template-columns:1fr}.kinds img{height:240px}}
 </style>
 </head>
@@ -29,6 +30,11 @@
   </div>
   <img class="mark" src="engraving.svg" width="600" height="1020" alt="Example mark: the outline of a sole with zigzag tread, chevrons, two worn holes, a crack and the name Alex">
 </header>
+
+<section>
+  <a class="card reel" href="https://www.instagram.com/reel/Dhg_cijILsJ/" target="_blank" rel="noopener"><span><img src="reel.jpg" alt="Reel cover: two worn shoe soles and the words Look under my shoes" width="720" height="1280"><i aria-hidden="true"></i></span>
+  <div><h2>Watch it in 40 seconds</h2><p>How two worn-out pairs became two marks, and how one of them finds its runner in a crowd. Turn the sound on.</p><b>Watch the reel on Instagram ↗</b></div></a>
+</section>
 
 <section id="how">
   <h2>How to make yours</h2>
@@ -50,7 +56,7 @@
     <figure><img src="ripples.svg" width="600" height="1020" alt="Ripples version with waves over the rubber"><figcaption><b>Ripples</b>Waves run over the rubber</figcaption></figure>
     <figure><img src="icon.svg" width="516" height="516" alt="Round icon showing the front of the sole"><figcaption><b>Icon</b>For your profile picture</figcaption></figure>
   </div>
-  <p class="note soft">The pictures on this page show an invented shoe. Yours will be drawn from your photo.</p>
+  <p class="note soft">The example marks on this page show an invented shoe. Yours will be drawn from your photo.</p>
 </section>
 
 <section>
@@ -73,7 +79,7 @@
   </div>
 </section>
 </main>
-<footer><p>Free to use and change under the MIT licence. The typefaces are under the SIL Open Font License. Not affiliated with Anthropic or any shoe brand. For developers: <a href="sole-mark.zip" download>skill as a ZIP</a>.</p></footer>
+<footer><p>Free to use and change under the MIT licence. The typefaces are under the SIL Open Font License. Not affiliated with Anthropic, Instagram or any shoe brand. For developers: <a href="sole-mark.zip" download>skill as a ZIP</a>.</p></footer>
 </div>
 <script>
 const $=i=>document.getElementById(i),flash=(b,t)=>{b.textContent=t;setTimeout(()=>b.textContent='Copy',2200)};
