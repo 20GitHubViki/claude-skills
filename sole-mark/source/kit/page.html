@@ -1,0 +1,72 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sole mark</title>
+<style>
+:root{--bg:#eef0f1;--card:#fff;--ink:#121415;--dim:#5d6468;--line:#d5dadc;--acc:#121415;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#131516;--card:#1c1f20;--ink:#eef1f2;--dim:#9aa3a7;--line:#33383a;--acc:#eef1f2;--on:#121415}}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 40px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.15;letter-spacing:-.02em;font-weight:650;text-wrap:balance}header p{color:var(--dim);margin-top:6px;max-width:80ch}
+#stage{border-radius:14px;border:1px solid var(--line);display:grid;place-items:center;height:min(46vh,620px);padding:20px;transition:background .15s}
+#stage svg{height:100%;width:100%;min-height:0}
+.check{background:repeating-conic-gradient(#dfe3e4 0 25%,#fff 0 50%) 0 0/22px 22px}
+fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}legend{font-size:14px;color:var(--dim);margin-bottom:8px;padding:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button,.pick{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:hover,.pick:hover{border-color:var(--dim)}button:focus-visible,.pick:focus-within{outline:3px solid #3d8bff;outline-offset:2px}
+[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#styles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}#styles button{flex-direction:column;padding:10px 4px;font-size:13px;gap:6px;justify-content:flex-end}#styles svg{height:62px;max-width:100%}
+#names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#names button{flex-direction:column;padding:12px 6px 8px;font-size:13px;gap:6px;justify-content:flex-end;color:var(--dim)}#names svg{max-width:100%;height:30px;color:var(--ink)}
+i{width:20px;height:20px;border-radius:50%;border:1px solid #8886;flex:none}.pick{position:relative}.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.save{display:grid;grid-template-columns:1fr 1fr;gap:8px}.save button{background:var(--acc);color:var(--on);border-color:var(--acc);justify-content:center;font-weight:600;min-height:52px}.save #share{grid-column:1/-1;background:none;color:var(--ink)}
+.hint{color:var(--dim);font-size:14px;margin-top:10px}#done{margin-top:14px;scroll-margin-bottom:24px}#done img{display:block;max-height:220px;max-width:100%;margin-top:10px;border-radius:8px;border:1px solid var(--line)}
+@media (max-width:859px){.save{position:sticky;bottom:0;background:var(--bg);padding:10px 0 max(10px,env(safe-area-inset-bottom));margin-bottom:-6px}}
+@media (min-width:860px){main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 32px;padding-top:44px}header{grid-column:1/-1}#stage{height:calc(100vh - 190px);min-height:480px;max-height:820px;position:sticky;top:20px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<header><h1 id="h"></h1><p id="lead"></p></header>
+<div id="stage"></div>
+<section>
+<fieldset><legend id="l1"></legend><div class="row" id="styles"></div><p class="hint" id="about"></p></fieldset>
+<fieldset id="nameset"><legend id="l2"></legend><div class="row" id="names"></div></fieldset>
+<fieldset><legend id="l3"></legend><div class="row" id="colors"></div></fieldset>
+<fieldset><legend id="l4"></legend><div class="row" id="grounds"></div></fieldset>
+<div class="save"><button id="png"></button><button id="svg"></button><button id="share" hidden></button></div>
+<p class="hint" id="tip"></p><div id="done" role="status"></div>
+</section></main>
+<script>
+const D=/*DATA*/null;
+const T={en:{h:'Your mark',lead:'Drawn from the sole of your own shoe. Pick a version, then save it. The background is always transparent.',l1:'Version',l2:'Name and typeface',l3:'Color',l4:'Preview on (not saved)',
+engraving:'Engraving',footprint:'Footprint',ripples:'Ripples',small:'Small',icon:'Icon',
+a_engraving:'The tread of your sole, redrawn in clean lines.',a_footprint:'The same with decorative rings, like a fingerprint.',a_ripples:'A looser version: waves spread over the rubber.',a_small:'Fewer details, for prints a few centimetres tall. No name.',a_icon:'For a profile picture or a watermark. No name.',
+line:'Line',noname:'Without name',black:'Black',white:'White',custom:'Your own',light:'Light',dark:'Dark',none:'Transparent',png:'Download PNG',svg:'Download SVG',share:'Share or save to Photos',
+tip:'PNG for Instagram, stories and video. SVG for printing, T-shirts and engraving: it stays sharp at any size.',done:'Saved to your downloads as',fail:'Nothing there? Press and hold the picture (or right-click it) and choose Save image.'},
+cs:{h:'Tvůj znak',lead:'Nakreslený podle podrážky tvojí vlastní boty. Vyber verzi a ulož si ji. Pozadí je vždy průhledné.',l1:'Verze',l2:'Jméno a písmo',l3:'Barva',l4:'Podklad náhledu (neukládá se)',
+engraving:'Rytina',footprint:'Otisk',ripples:'Vlny',small:'Malá',icon:'Ikona',
+a_engraving:'Vzorek tvojí podrážky překreslený do čistých linek.',a_footprint:'Totéž s ozdobnými kruhy jako otisk prstu.',a_ripples:'Volnější verze: po gumě se šíří vlny.',a_small:'Méně detailů, pro tisk vysoký pár centimetrů. Bez jména.',a_icon:'Na profilovku nebo jako vodoznak. Bez jména.',
+line:'Linka',noname:'Bez jména',black:'Černá',white:'Bílá',custom:'Vlastní',light:'Světlý',dark:'Tmavý',none:'Průhledný',png:'Stáhnout PNG',svg:'Stáhnout SVG',share:'Sdílet nebo uložit do Fotek',
+tip:'PNG na Instagram, do stories a videa. SVG na tisk, trička a gravírování: zůstane ostré v každé velikosti.',done:'Uloženo mezi stažené soubory jako',fail:'Nic tam není? Podrž prst na obrázku (nebo klikni pravým tlačítkem) a zvol Uložit obrázek.'}};
+const t={...T.en,...(T[D.lang]||{}),...D.texts},$=q=>document.getElementById(q),S={style:'engraving',font:D.fonts.length?D.fonts[0].k:null,color:D.colors[0],ground:null};
+document.documentElement.lang=D.lang;for(const k of ['lead','l1','l2','l3','l4','png','svg','share','tip'])$(k).textContent=t[k];
+$('h').textContent=[t.h,D.name,D.title].filter(Boolean).join(' · ');document.title=$('h').textContent;
+const key=s=>S.font&&D.marks[s+'+'+S.font]?s+'+'+S.font:s,mark=()=>D.marks[key(S.style)];
+const svg=(m,c)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${m.box.join(' ')}" width="${m.box[2]}" height="${m.box[3]}"><path fill="${c}" fill-rule="evenodd" d="${m.d}"/></svg>`;
+const lum=h=>[1,3,5].reduce((a,i,n)=>a+parseInt(h.slice(i,i+2),16)*[.299,.587,.114][n],0);
+const named=()=>D.fonts.length&&D.marks[S.style+'+'+D.fonts[0].k];
+const file=x=>[D.base,S.style,named()?S.font||'noname':'',S.color.id].filter(Boolean).join('-')+'.'+x;
+function buttons(id,list,now,pick){$(id).replaceChildren(...list.map(o=>{const b=document.createElement('button');b.type='button';b.innerHTML=o.html||'';b.append(o.text);b.setAttribute('aria-pressed',o.v===now);b.onclick=()=>{pick(o.v);draw();const n=[...$(id).querySelectorAll('button')].find(e=>e.dataset.k===o.k);n&&n.focus({preventScroll:true})};b.dataset.k=o.k;return b}))}
+function draw(){const g=S.ground||(lum(S.color.hex)>150?'dark':'light');
+$('stage').innerHTML=svg(mark(),S.color.hex);$('stage').className=g==='none'?'check':'';$('stage').style.background=g==='none'?'':g==='dark'?'#151819':'#fff';
+buttons('styles',['engraving','footprint','ripples','small','icon'].filter(s=>D.marks[s]).map(s=>({k:s,v:s,text:t[s],html:svg(D.marks[s],'currentColor')})),S.style,v=>S.style=v);$('about').textContent=t['a_'+S.style];
+$('nameset').hidden=!named();buttons('names',[...D.fonts.map(f=>({k:f.k,v:f.k,text:f.k==='line'?t.line:f.label,html:`<svg viewBox="-1 -14.5 ${f.w+2} 19" style="width:${((f.w+2)*1.55).toFixed()}px"><path d="${f.d}" ${f.line?'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"':'fill="currentColor" fill-rule="evenodd"'}/></svg>`})),{k:'none',v:null,text:t.noname}],S.font,v=>S.font=v);
+buttons('colors',D.colors.map(c=>({k:c.id,v:c,text:c.name||t[c.id]||c.hex,html:`<i style="background:${c.hex}"></i>`})),S.color,v=>S.color=v);
+const own=S.color.id.startsWith('custom'),p=document.createElement('label');p.className='pick';p.setAttribute('aria-pressed',own);const h=own?S.color.hex:'#2f6bff';p.innerHTML=`<i style="background:${h}"></i>${t.custom}<input type="color" value="${h}">`;
+p.firstElementChild.nextSibling.textContent=t.custom;const n=p.querySelector('input');n.setAttribute('aria-label',t.custom);n.oninput=()=>{S.color={hex:n.value,id:'custom-'+n.value.slice(1)};p.querySelector('i').style.background=n.value;$('stage').firstChild.firstChild.setAttribute('fill',n.value)};n.onchange=()=>{n.oninput();draw()};$('colors').append(p);
+buttons('grounds',['light','dark','none'].map(v=>({k:v,v,text:t[v]})),g,v=>S.ground=v);$('done').replaceChildren()}
+const png=()=>new Promise(ok=>{const m=mark(),[x,y,w,h]=m.box,k=(S.style==='icon'?1024:3000)/h,c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const q=c.getContext('2d');q.scale(k,k);q.translate(-x,-y);q.fillStyle=S.color.hex;q.fill(new Path2D(m.d),'evenodd');c.toBlob(ok,'image/png')});
+const vec=()=>new Blob([svg(mark(),S.color.hex)],{type:'image/svg+xml'});
+function save(b,name){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();
+const p=document.createElement('p'),i=new Image();p.className='hint';p.textContent=`${t.done} ${name}. ${t.fail}`;i.src=u;i.alt=name;i.style.background=lum(S.color.hex)>150?'#151819':'#fff';$('done').replaceChildren(p,i);const go=()=>$('done').scrollIntoView({block:'nearest'});i.onload=go;go()}
+$('png').onclick=async()=>save(await png(),file('png'));$('svg').onclick=()=>save(vec(),file('svg'));
+try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]})){$('share').hidden=false;$('share').onclick=async()=>{try{await navigator.share({files:[new File([await png()],file('png'),{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')save(await png(),file('png'))}}}}catch(e){}
+draw();
+</script></body></html>
